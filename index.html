@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16251e">
+<title>SehatYuk · Hitung Sit-up</title>
+<style>
+:root{color-scheme:light;--ink:#17271f;--muted:#53645a;--paper:#f3f5ec;--line:#d7dfd1;--lime:#d5f489}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,46px)}header{margin-bottom:22px}.brand{font-weight:800;color:#37654a}h1{margin:6px 0;font-size:clamp(36px,7vw,72px);line-height:.98;letter-spacing:-.075em}h2{margin:0;font-size:19px;letter-spacing:-.03em}p{margin:8px 0;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:20px;background:#fcfdf8;padding:16px}.view{position:relative;aspect-ratio:var(--aspect,4/3);overflow:hidden;border-radius:13px;background:#172721;color:#e6f4df}.view video,.view canvas,.placeholder{position:absolute;inset:0;width:100%;height:100%}.view video,.view canvas{object-fit:contain}.placeholder{display:grid;place-content:center;text-align:center;padding:15px;background:radial-gradient(ellipse at 50% 100%,#2c493b,transparent 69%)}.placeholder[hidden]{display:none}.placeholder p{color:#c7d8ce}.frame-mark{width:46px;height:34px;border:2px solid #d5f489;border-radius:8px;display:grid;place-content:center;margin:0 auto 12px}.frame-mark::before{content:"";width:12px;height:12px;border:2px solid #d5f489;border-radius:50%}.camera-actions,.targets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button,select{font:inherit;color:inherit;background:#edf2e8;border:1px solid #b8c7b7;border-radius:9px;padding:9px 12px}button{cursor:pointer;font-weight:650}button:disabled,select:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid #438255;outline-offset:2px}button[aria-pressed=true]{background:var(--lime);border-color:#769749}#start{background:#244833;color:#fff;border-color:#244833}.count{margin:12px 0;font-weight:800;font-size:clamp(50px,10vw,86px);letter-spacing:-.078em;line-height:.95;font-variant-numeric:tabular-nums}.count small{font-size:.39em;color:#52665a;letter-spacing:-.035em}progress{width:100%;height:12px;accent-color:#487e48;margin:0 0 10px}#status{min-height:2.85em;font-size:14px}#phase{min-height:2.75em;font-size:14px;font-weight:650;color:#245438}.guide{margin-top:16px}.guide h2{font-size:16px}.guide p,.privacy{font-size:14px}.privacy{margin-top:12px}@media(max-width:690px){.layout{grid-template-columns:1fr}.view{max-height:55svh}.panel{padding:12px}.session{grid-row:1}.count{font-size:54px}.camera-actions{align-items:center}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">SehatYuk</div><h1>Hitung sit-up</h1><p>Tetapkan target dan hitung repetisi lewat kamera.</p></header>
+<div class="layout">
+<section class="panel" aria-label="Kamera latihan">
+  <div class="view" id="view">
+    <video id="video" autoplay muted playsinline aria-label="Video latihan"></video>
+    <canvas id="pose" aria-hidden="true"></canvas>
+    <div class="placeholder" id="placeholder"><span class="frame-mark" aria-hidden="true"></span><h2>Kamera belum aktif</h2><p>Letakkan kamera di samping tubuh.</p></div>
+  </div>
+  <div class="camera-actions">
+    <button id="start">Aktifkan kamera</button><button id="stop" disabled>Matikan kamera</button>
+    <select id="facing" aria-label="Pilih kamera"><option value="user">Kamera depan</option><option value="environment">Kamera belakang</option></select>
+  </div>
+  <p id="status" role="status">Pilih target, lalu aktifkan kamera.</p>
+</section>
+<section class="panel session" aria-label="Target dan repetisi">
+  <h2>Target repetisi</h2>
+  <div class="targets" role="group" aria-label="Target repetisi">
+    <button data-target="10" aria-pressed="true">10</button><button data-target="20" aria-pressed="false">20</button>
+    <button data-target="50" aria-pressed="false">50</button><button data-target="100" aria-pressed="false">100</button>
+  </div>
+  <div class="count"><span id="count" aria-live="polite">0</span><small> / <span id="target">10</span></small></div>
+  <progress id="progress" max="10" value="0" aria-label="Progres target sit-up"></progress>
+  <p id="phase"></p>
+  <button id="reset">Reset hitungan</button>
+  <div class="guide"><h2>Posisi kamera</h2><p>Posisikan kamera menyamping agar bahu, pinggul, dan lutut terlihat. Mulai dari posisi berbaring, lalu angkat badan dan turunkan lagi untuk repetisi berikutnya.</p></div>
+</section>
+</div>
+<p class="privacy">Video diproses di perangkat dan tidak direkam. Internet diperlukan untuk memuat model pose.</p>
+</main>
+<script type="module">
+const VISION='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const SIDES=[[11,23,25],[12,24,26]];
+const DOWN=24, UP=58, HOLD=145, LOST=650;
+const el=id=>document.getElementById(id);
+const video=el('video'),canvas=el('pose'),ctx=canvas.getContext('2d');
+const targets=[...document.querySelectorAll('[data-target]')];
+let target=10,count=0,complete=false,stream=null,mode='idle',generation=0,request=0;
+let modelPromise,selectedSide=-1,lastFrame=-1,lastRun=-Infinity;
+function setText(node,message){if(node.textContent!==message)node.textContent=message;}
+function makeCounter(){
+  let phase='down',candidate=null,since=0,lastSeen=null,smoothed=null;
+  return {
+    sample(angle,time){
+      if(lastSeen!==null&&time-lastSeen>LOST){
+        phase='down';candidate=null;smoothed=null;
+      }
+      if(angle===null){candidate=null;return {rep:false,phase:'missing'};}
+      lastSeen=time;
+      smoothed=smoothed===null?angle:smoothed*.56+angle*.44;
+      const near=phase==='down'?smoothed<=DOWN:smoothed>=UP;
+      if(!near){candidate=null;return {rep:false,phase};}
+      if(candidate!==phase){candidate=phase;since=time;}
+      if(time-since<HOLD)return {rep:false,phase};
+      const rep=phase==='up';
+      phase=rep?'down':'up';candidate=null;
+      return {rep,phase};
+    }
+  };
+}
+let counter=makeCounter();
+function measure(points,width,height,previous){
+  if(!points)return null;
+  const choices=SIDES.map(indices=>{
+    const joints=indices.map(index=>points[index]);
+    if(joints.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>1||p.y<0||p.y>1))return null;
+    const confidence=Math.min(...joints.map(p=>p.visibility??0));
+    if(confidence<.55)return null;
+    const [shoulder,hip,knee]=joints;
+    const dx=(shoulder.x-hip.x)*width,dy=(hip.y-shoulder.y)*height;
+    const stride=Math.hypot((knee.x-hip.x)*width,(knee.y-hip.y)*height);
+    // Reject tiny projections and views in which the thigh points almost straight at the camera.
+    if(Math.hypot(dx,dy)<height*.09||stride<height*.075||Math.abs(knee.x-hip.x)*width<stride*.32)return null;
+    return {joints,confidence,angle:Math.atan2(Math.max(0,dy),Math.abs(dx))*180/Math.PI};
+  });
+  const other=previous===0?1:0;
+  const side=choices[previous]&&(!choices[other]||choices[previous].confidence+.12>=choices[other].confidence)
+    ?previous:(choices[1]?.confidence??-1)>(choices[0]?.confidence??-1)?1:0;
+  return choices[side]?{...choices[side],side}:null;
+}
+function drawPose(pose){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!pose)return;
+  const points=pose.joints.map(p=>[p.x*canvas.width,p.y*canvas.height]);
+  ctx.strokeStyle='#d5f489';ctx.lineWidth=Math.max(2,canvas.width/150);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(...points[0]);ctx.lineTo(...points[1]);ctx.lineTo(...points[2]);ctx.stroke();
+  ctx.fillStyle='#f7ffe9';
+  for(const [x,y] of points){ctx.beginPath();ctx.arc(x,y,Math.max(3,canvas.width/125),0,Math.PI*2);ctx.fill();}
+}
+function update(){
+  setText(el('count'),String(count));setText(el('target'),String(target));
+  el('progress').max=target;el('progress').value=count;
+  for(const button of targets)button.setAttribute('aria-pressed',String(Number(button.dataset.target)===target));
+}
+function reset(){
+  count=0;complete=false;counter=makeCounter();selectedSide=-1;
+  setText(el('phase'),mode==='running'?'Mulai dari posisi berbaring.':'');
+  update();
+}
+function controls(){
+  el('start').disabled=mode!=='idle';
+  el('stop').disabled=mode==='idle';
+  el('facing').disabled=mode!=='idle';
+  el('placeholder').hidden=mode==='running';
+}
+function closeCamera(message='Kamera dimatikan.'){
+  generation++;
+  cancelAnimationFrame(request);
+  stream?.getTracks().forEach(track=>track.stop());
+  stream=null;video.srcObject=null;
+  drawPose(null);mode='idle';counter=makeCounter();selectedSide=-1;
+  setText(el('status'),message);
+  if(!complete)setText(el('phase'),'');
+  controls();
+}
+function loadModel(){
+  modelPromise??=(async()=>{
+    const {FilesetResolver,PoseLandmarker}=await import(VISION+'/vision_bundle.mjs');
+    const fileset=await FilesetResolver.forVisionTasks(VISION+'/wasm');
+    const options={runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.55};
+    try{
+      return await PoseLandmarker.createFromOptions(fileset,{...options,baseOptions:{modelAssetPath:MODEL,delegate:'GPU'}});
+    }catch{
+      return await PoseLandmarker.createFromOptions(fileset,{...options,baseOptions:{modelAssetPath:MODEL,delegate:'CPU'}});
+    }
+  })().catch(error=>{modelPromise=null;throw error;});
+  return modelPromise;
+}
+function process(model,now){
+  if(video.readyState<2||video.currentTime===lastFrame||now-lastRun<58)return;
+  lastFrame=video.currentTime;lastRun=now;
+  if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){
+    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+    el('view').style.setProperty('--aspect',canvas.width+' / '+canvas.height);
+  }
+  const points=model.detectForVideo(video,now).landmarks[0];
+  const pose=measure(points,canvas.width,canvas.height,selectedSide);
+  if(pose)selectedSide=pose.side;
+  drawPose(pose);
+  if(complete)return;
+  const result=counter.sample(pose?.angle??null,now);
+  if(result.rep){
+    count++;update();
+    if(count>=target){complete=true;setText(el('phase'),'Target tercapai!');return;}
+  }
+  setText(el('phase'),{missing:'Pastikan bahu, pinggul, dan lutut terlihat dari samping.',down:'Turunkan badan ke posisi berbaring.',up:'Angkat badan.'}[result.phase]);
+}
+async function startCamera(){
+  if(mode!=='idle')return;
+  if(!navigator.mediaDevices?.getUserMedia){
+    setText(el('status'),'Buka halaman ini melalui HTTPS atau localhost untuk mengaktifkan kamera.');return;
+  }
+  const run=++generation;
+  mode='loading';controls();setText(el('status'),'Menunggu izin kamera…');
+  let step='camera';
+  try{
+    const requested=await navigator.mediaDevices.getUserMedia({audio:false,video:{
+      facingMode:{ideal:el('facing').value},width:{ideal:640},height:{ideal:480}
+    }});
+    if(run!==generation){requested.getTracks().forEach(track=>track.stop());return;}
+    stream=requested;
+    for(const track of stream.getVideoTracks())track.addEventListener('ended',()=>{
+      if(run===generation)closeCamera('Kamera terputus. Aktifkan kembali untuk melanjutkan.');
+    });
+    video.srcObject=stream;await video.play();
+    if(run!==generation)return;
+    step='model';setText(el('status'),'Memuat deteksi pose…');
+    const model=await loadModel();
+    if(run!==generation)return;
+    mode='running';controls();lastFrame=-1;lastRun=-Infinity;
+    setText(el('status'),'Kamera aktif. Gunakan tampilan dari samping.');
+    function loop(now){
+      if(run!==generation)return;
+      try{process(model,now);}
+      catch{closeCamera('Deteksi pose terhenti. Aktifkan kamera untuk mencoba lagi.');return;}
+      request=requestAnimationFrame(loop);
+    }
+    request=requestAnimationFrame(loop);
+  }catch(error){
+    if(run!==generation)return;
+    const problems={NotAllowedError:'Izin kamera ditolak. Izinkan kamera di pengaturan browser, lalu coba lagi.',
+      NotFoundError:'Kamera tidak ditemukan.',NotReadableError:'Kamera tidak bisa dibuka. Tutup aplikasi lain yang mungkin memakainya.'};
+    closeCamera(step==='model'?'Model pose gagal dimuat. Periksa koneksi internet dan coba lagi.':
+      problems[error.name]||'Kamera gagal diaktifkan. Coba lagi.');
+  }
+}
+for(const button of targets)button.onclick=()=>{
+  const next=Number(button.dataset.target);
+  if(next===target)return;
+  target=next;
+  complete=count>=target;
+  counter=makeCounter();
+  setText(el('phase'),complete?'Target tercapai!':mode==='running'?'Mulai lagi dari posisi berbaring.':'');
+  update();
+};
+el('start').onclick=startCamera;
+el('stop').onclick=()=>closeCamera();
+el('reset').onclick=reset;
+window.addEventListener('pagehide',()=>closeCamera());
+update();controls();
+</script>
+</body>
+</html>
