@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard latihan · SehatYuk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ec;color:#17271f;font:16px system-ui}main{max-width:1020px;margin:auto;padding:clamp(16px,5vw,50px)}a{color:#245439;font-weight:650}h1{font-size:clamp(33px,7vw,68px);letter-spacing:-.07em;line-height:1;margin:12px 0}h2{margin:0 0 12px;font-size:21px}p{color:#526459}header p{margin:8px 0 20px}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:15px}select,button{font:inherit;padding:8px 12px;border:1px solid #a9bda8;border-radius:9px;background:#fff;color:#17271f}button{background:#244833;color:#fff;cursor:pointer}button:disabled{opacity:.55;cursor:default}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card,section{background:#fcfdf8;border:1px solid #d3dfd1;border-radius:15px;padding:clamp(10px,3vw,18px)}.card span{display:block;color:#455a49;font-size:13px}.card strong{display:block;font-size:clamp(23px,6vw,43px)}section{margin-top:14px}.bars{display:grid;gap:8px}.day{display:grid;grid-template-columns:95px minmax(0,1fr) 42px;gap:8px;align-items:center;font-size:14px}.track{background:#e6eee2;height:14px;border-radius:7px;overflow:hidden}.bar{height:100%;background:#548657;border-radius:7px}.table{overflow:auto}table{min-width:560px;width:100%;border-collapse:collapse;text-align:left}td,th{padding:10px 8px;border-bottom:1px solid #dce5da}th{background:#ebf2e5;font-size:14px}.error{color:#9a361f}.muted{font-size:14px}
+</style>
+<main>
+<a href="./index.html">← SehatYuk</a>
+<header><h1>Dashboard latihan</h1><p>Catatan tersimpan di browser ini.</p></header>
+<div class="toolbar"><label for="filter">Latihan</label><select id="filter"><option value="">Semua latihan</option><option value="sit-up">Sit-up</option><option value="curl">Barbell Curl</option></select><button id="export" disabled>Ekspor CSV</button></div>
+<p id="message" class="error" role="status"></p>
+<div class="cards">
+<div class="card"><span>Sesi latihan</span><strong id="sessions">0</strong></div>
+<div class="card"><span>Total repetisi</span><strong id="reps">0</strong></div>
+<div class="card"><span>Target tercapai</span><strong id="achieved">0 / 0</strong></div>
+</div>
+<section><h2>Repetisi dalam 7 hari terakhir</h2><div class="bars" id="bars"></div></section>
+<section><h2>Riwayat sesi</h2><p id="empty">Belum ada sesi tersimpan.</p><div class="table" id="history" hidden><table><thead><tr><th scope="col">Waktu</th><th scope="col">Latihan</th><th scope="col">Repetisi / target</th><th scope="col">Berat</th><th scope="col">Capaian</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main>
+<script type="module">
+import {readSessions,dayKey,summarize,toCsv} from './sessions.js';
+const el=id=>document.getElementById(id);
+const format=new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'});
+const dateLabel=new Intl.DateTimeFormat('id-ID',{weekday:'short',day:'numeric',month:'short'});
+let visible=[];
+function element(tag,text,className){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  if(className)node.className=className;
+  return node;
+}
+function render(){
+  try{
+    visible=readSessions().filter(s=>!el('filter').value||s.exercise===el('filter').value);
+    el('message').textContent='';
+  }catch{
+    visible=[];el('message').textContent='Penyimpanan browser tidak bisa dibaca.';
+  }
+  const total=summarize(visible);
+  el('sessions').textContent=total.sessions;
+  el('reps').textContent=total.reps;
+  el('achieved').textContent=total.achieved+' / '+total.sessions;
+  el('export').disabled=!visible.length;
+  const daily=new Map();
+  for(const s of visible){
+    const date=dayKey(new Date(s.date));
+    daily.set(date,(daily.get(date)??0)+s.reps);
+  }
+  const today=new Date();
+  const week=Array.from({length:7},(_,i)=>{
+    const day=new Date(today.getFullYear(),today.getMonth(),today.getDate()-6+i);
+    return {day,reps:daily.get(dayKey(day))??0};
+  });
+  const max=Math.max(1,...week.map(d=>d.reps));
+  el('bars').replaceChildren(...week.map(({day,reps})=>{
+    const row=element('div',undefined,'day'),track=element('div',undefined,'track'),bar=element('div',undefined,'bar');
+    track.setAttribute('aria-hidden','true');bar.style.width=100*reps/max+'%';track.append(bar);
+    row.append(element('span',dateLabel.format(day)),track,element('span',reps));
+    return row;
+  }));
+  el('empty').hidden=Boolean(visible.length);el('history').hidden=!visible.length;
+  el('rows').replaceChildren(...visible.map(s=>{
+    const row=document.createElement('tr');
+    const values=[format.format(new Date(s.date)),s.exercise==='curl'?'Barbell Curl':'Sit-up',s.reps+' / '+s.target,s.weight===null?'—':s.weight+' kg',s.reps>=s.target?'Tercapai':'Belum tercapai'];
+    row.append(...values.map(value=>element('td',value)));return row;
+  }));
+}
+el('filter').onchange=render;
+el('export').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([toCsv(visible)],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='sehatyuk-'+dayKey(new Date())+'.csv';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+window.addEventListener('pageshow',render);
+window.addEventListener('storage',render);
+render();
+</script>
+</html>
