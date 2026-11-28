@@ -169,7 +169,7 @@ window.addEventListener('pageshow',render);
 window.addEventListener('storage',render);
 renderMap();
 try{
-  const [api,{barbellExercises}]=await Promise.all([import('./sessions.js?v=20261128-4'),import('./barbell.js?v=20261128-4')]);
+  const [api,{barbellExercises}]=await Promise.all([import('./sessions.js?v=20261128-5'),import('./barbell.js?v=20261128-4')]);
   muscleGroups={
     ...Object.fromEntries(Object.entries(barbellExercises).map(([id,entry])=>[id,entry.muscles])),
     'sit-up':['Perut','Fleksor pinggul'],curl:['Bisep'],
