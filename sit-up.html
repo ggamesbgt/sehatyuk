@@ -46,8 +46,8 @@
 <p class="privacy">Video diproses di perangkat dan tidak direkam. Internet diperlukan untuk memuat model pose.</p>
 </main>
 <script type="module">
-import {saveSession} from "./sessions.js?v=20261128-3";
-import {barbellExercises} from './barbell.js?v=20261128-3';
+import {saveSession} from "./sessions.js?v=20261128-4";
+import {barbellExercises} from './barbell.js?v=20261128-4';
 const VISION='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const type=new URLSearchParams(location.search).get('jenis');
@@ -55,7 +55,8 @@ const curl=type==='curl', stand=type==='sit-to-stand', push=type==='push-up';
 const extra=Object.hasOwn(barbellExercises,type)?barbellExercises[type]:null;
 const kneeExtension=type==='knee-extension';
 const sideEnabled=curl||Boolean(extra);
-const weighted=sideEnabled&&!kneeExtension;
+const unweighted=extra?.weight===false;
+const weighted=sideEnabled&&!unweighted;
 const SIDES=extra?[extra.joints,extra.joints.map(index=>index+1)]:(curl||push)?[[11,13,15],[12,14,16]]:stand?[[23,25,27],[24,26,28]]:[[11,23,25],[12,24,26]];
 const DOWN=extra?extra.low:push?105:curl?26:stand?112:24, UP=extra?extra.high:push?153:curl?115:stand?157:58, HOLD=145, LOST=650;
 const intro=extra?extra.down:push?'Mulai dari posisi plank, lalu turunkan badan.':curl?'Mulai dengan lengan hampir lurus.':stand?'Mulai dari posisi duduk.':'Mulai dari posisi berbaring.';
@@ -68,7 +69,7 @@ const messages=extra?{missing:'Perlihatkan seluruh titik pantau dari samping.',d
 const el=id=>document.getElementById(id);
 el('weight-field').hidden=!weighted;
 el('side-field').hidden=!sideEnabled;
-if(kneeExtension){el('side').remove(0);el('side').value='left';}
+if(unweighted){el('side').remove(0);el('side').value='left';}
 if(curl){
   document.title='SehatYuk · Hitung Barbell Curl';
   el('exercise').textContent='Hitung Barbell Curl';
@@ -126,7 +127,7 @@ function measure(points,width,height,previous){
     if(joints.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>1||p.y<0||p.y>1))return null;
     const confidence=Math.min(...joints.map(p=>p.visibility??0));
     if(confidence<.55)return null;
-    if(type==='calf-raise'){
+    if(type==='calf-raise'||type==='seated-heel-raise'){
       const [,heel,toe]=joints;
       const dx=Math.abs(toe.x-heel.x)*width, dy=(toe.y-heel.y)*height;
       if(dx<height*.025)return null;
@@ -139,9 +140,10 @@ function measure(points,width,height,previous){
       const upper=Math.hypot(ax,ay),lower=Math.hypot(cx,cy);
       if(Math.min(upper,lower)<height*.055)return null;
       if(kneeExtension&&(Math.abs(ay)>upper*.56||cy<-lower*.30))return null;
+      if(type==='seated-march'&&(ay>=-upper*.70||Math.abs(cx)<lower*.60))return null;
       const cosine=Math.max(-1,Math.min(1,(ax*cx+ay*cy)/(upper*lower)));
       const angle=Math.acos(cosine)*180/Math.PI;
-      return {joints,confidence,angle:curl||type==='bent-over-row'?180-angle:angle};
+      return {joints,confidence,angle:type==='seated-march'?90-angle:curl||type==='bent-over-row'?180-angle:angle};
     }
     const [shoulder,hip,knee]=joints;
     const dx=(shoulder.x-hip.x)*width,dy=(hip.y-shoulder.y)*height;
