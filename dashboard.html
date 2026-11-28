@@ -10,7 +10,7 @@
 <main>
 <a href="./index.html">← SehatYuk</a>
 <header><h1>Dashboard latihan</h1><p>Catatan tersimpan di browser ini.</p></header>
-<div class="toolbar"><label for="filter">Latihan</label><select id="filter"><option value="">Semua latihan</option><option value="sit-up">Sit-up</option><option value="curl">Barbell Curl</option><option value="sit-to-stand">Sit-to-Stand</option><option value="push-up">Push-up</option></select><button id="export" disabled>Ekspor CSV</button></div>
+<div class="toolbar"><label for="filter">Latihan</label><select id="filter"><option value="">Semua latihan</option><option value="sit-up">Sit-up</option><option value="curl">Barbell Curl</option><option value="sit-to-stand">Sit-to-Stand</option><option value="push-up">Push-up</option><option value="squat">Squat</option><option value="overhead-press">Overhead Press</option><option value="calf-raise">Calf Raise</option><option value="bent-over-row">Bent-over Row</option><option value="bench-press">Bench Press</option><option value="deadlift">Deadlift</option><option value="lying-triceps-extension">Lying Triceps Extension</option></select><button id="export" disabled>Ekspor CSV</button></div>
 <p id="message" class="error" role="status"></p>
 <div class="cards">
 <div class="card"><span>Sesi latihan</span><strong id="sessions">0</strong></div>
@@ -26,7 +26,9 @@ import {readSessions,dayKey,summarize,toCsv,exerciseName} from './sessions.js';
 const el=id=>document.getElementById(id);
 const format=new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'});
 const dateLabel=new Intl.DateTimeFormat('id-ID',{weekday:'short',day:'numeric',month:'short'});
+import {barbellExercises} from './barbell.js';
 const muscleGroups={
+  ...Object.fromEntries(Object.entries(barbellExercises).map(([id,entry])=>[id,entry.muscles])),
   'sit-up':['Perut','Fleksor pinggul'],
   curl:['Bisep'],
   'sit-to-stand':['Paha','Pinggul'],
