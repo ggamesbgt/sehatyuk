@@ -1,0 +1,115 @@
+export const barbellExercises = {
+  "squat": {
+    "name": "Squat",
+    "joints": [
+      23,
+      25,
+      27
+    ],
+    "low": 112,
+    "high": 157,
+    "down": "Turunkan pinggul dengan menekuk lutut.",
+    "up": "Kembali berdiri.",
+    "muscles": [
+      "Paha",
+      "Bokong"
+    ]
+  },
+  "overhead-press": {
+    "name": "Overhead Press",
+    "joints": [
+      11,
+      13,
+      15
+    ],
+    "low": 108,
+    "high": 155,
+    "down": "Turunkan beban ke sekitar bahu.",
+    "up": "Dorong ke atas kepala.",
+    "muscles": [
+      "Bahu",
+      "Trisep"
+    ]
+  },
+  "calf-raise": {
+    "name": "Calf Raise",
+    "joints": [
+      27,
+      29,
+      31
+    ],
+    "low": 8,
+    "high": 20,
+    "down": "Turunkan tumit.",
+    "up": "Angkat tumit.",
+    "muscles": [
+      "Betis"
+    ]
+  },
+  "bent-over-row": {
+    "name": "Bent-over Row",
+    "joints": [
+      11,
+      13,
+      15
+    ],
+    "low": 26,
+    "high": 65,
+    "down": "Turunkan beban hingga lengan hampir lurus.",
+    "up": "Tarik beban ke arah badan.",
+    "muscles": [
+      "Punggung atas",
+      "Bahu belakang",
+      "Bisep"
+    ]
+  },
+  "bench-press": {
+    "name": "Bench Press",
+    "joints": [
+      11,
+      13,
+      15
+    ],
+    "low": 108,
+    "high": 155,
+    "down": "Turunkan beban ke sekitar dada.",
+    "up": "Dorong kembali ke atas.",
+    "muscles": [
+      "Dada",
+      "Bahu",
+      "Trisep"
+    ]
+  },
+  "deadlift": {
+    "name": "Deadlift",
+    "joints": [
+      11,
+      23,
+      25
+    ],
+    "low": 115,
+    "high": 157,
+    "down": "Kembali ke posisi bawah.",
+    "up": "Berdiri tegak.",
+    "muscles": [
+      "Bokong",
+      "Paha belakang",
+      "Punggung"
+    ]
+  },
+  "lying-triceps-extension": {
+    "name": "Lying Triceps Extension",
+    "joints": [
+      11,
+      13,
+      15
+    ],
+    "low": 105,
+    "high": 154,
+    "down": "Tekuk siku untuk menurunkan beban.",
+    "up": "Luruskan kembali lengan.",
+    "muscles": [
+      "Trisep"
+    ]
+  }
+};
