@@ -1,5 +1,5 @@
 const prefix='sehatyuk.session.v1.';
-const exerciseNames=Object.freeze({'sit-up':'Sit-up',curl:'Barbell Curl','sit-to-stand':'Sit-to-Stand'});
+const exerciseNames=Object.freeze({'sit-up':'Sit-up',curl:'Barbell Curl','sit-to-stand':'Sit-to-Stand','push-up':'Push-up'});
 export function exerciseName(exercise){return exerciseNames[exercise];}
 export function saveSession(session,storage=localStorage){
   storage.setItem(prefix+session.id,JSON.stringify(session));
