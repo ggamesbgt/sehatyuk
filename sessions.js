@@ -14,7 +14,7 @@ export function readSessions(storage=localStorage){
     try{
       const entry=JSON.parse(storage.getItem(key));
       if(entry&&Object.hasOwn(exerciseNames,entry.exercise)&&Number.isFinite(Date.parse(entry.date))
-        &&Number.isInteger(entry.reps)&&entry.reps>0&&[10,20,50,100].includes(entry.target)
+        &&Number.isInteger(entry.reps)&&entry.reps>0&&[5,8,10,15,20,50,100].includes(entry.target)
         &&(entry.weight==null||Number.isFinite(entry.weight)&&entry.weight>0))sessions.push({...entry,weight:entry.weight??null});
     }catch(error){if(!(error instanceof SyntaxError))throw error;}
   }
