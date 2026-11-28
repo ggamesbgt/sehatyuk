@@ -48,12 +48,14 @@
 import {saveSession} from "./sessions.js";
 const VISION='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-const curl=new URLSearchParams(location.search).get('jenis')==='curl';
-const SIDES=curl?[[11,13,15],[12,14,16]]:[[11,23,25],[12,24,26]];
-const DOWN=curl?26:24, UP=curl?115:58, HOLD=145, LOST=650;
-const intro=curl?'Mulai dengan lengan hampir lurus.':'Mulai dari posisi berbaring.';
+const type=new URLSearchParams(location.search).get('jenis');
+const curl=type==='curl', stand=type==='sit-to-stand';
+const SIDES=curl?[[11,13,15],[12,14,16]]:stand?[[23,25,27],[24,26,28]]:[[11,23,25],[12,24,26]];
+const DOWN=curl?26:stand?112:24, UP=curl?115:stand?157:58, HOLD=145, LOST=650;
+const intro=curl?'Mulai dengan lengan hampir lurus.':stand?'Mulai dari posisi duduk.':'Mulai dari posisi berbaring.';
 const messages=curl
   ?{missing:'Pastikan bahu, siku, dan pergelangan tangan terlihat dari samping.',down:'Turunkan barbel hingga lengan hampir lurus.',up:'Tekuk siku untuk mengangkat barbel.'}
+  :stand?{missing:'Pastikan pinggul, lutut, dan pergelangan kaki terlihat dari samping.',down:'Duduk kembali untuk repetisi berikutnya.',up:'Berdiri tegak.'}
   :{missing:'Pastikan bahu, pinggul, dan lutut terlihat dari samping.',down:'Turunkan badan ke posisi berbaring.',up:'Angkat badan.'};
 const el=id=>document.getElementById(id);
 el('weight-field').hidden=!curl;
@@ -62,6 +64,12 @@ if(curl){
   el('exercise').textContent='Hitung Barbell Curl';
   el('progress').setAttribute('aria-label','Progres target barbell curl');
   el('guide').textContent='Arahkan kamera dari samping agar bahu, siku, dan pergelangan tangan terlihat. Mulai dengan lengan hampir lurus. Tekuk siku untuk mengangkat barbel, lalu turunkan sebelum repetisi berikutnya.';
+}
+if(stand){
+  document.title='SehatYuk · Hitung Sit-to-Stand';
+  el('exercise').textContent='Sit-to-Stand';
+  el('progress').setAttribute('aria-label','Progres target sit-to-stand');
+  el('guide').textContent='Gunakan kursi yang stabil. Arahkan kamera dari samping agar pinggul, lutut, dan pergelangan kaki terlihat saat duduk maupun berdiri. Mulai dari duduk, berdiri tegak, lalu duduk kembali.';
 }
 const video=el('video'),canvas=el('pose'),ctx=canvas.getContext('2d');
 const targets=[...document.querySelectorAll('[data-target]')];
@@ -96,14 +104,15 @@ function measure(points,width,height,previous){
     if(joints.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>1||p.y<0||p.y>1))return null;
     const confidence=Math.min(...joints.map(p=>p.visibility??0));
     if(confidence<.55)return null;
-    if(curl){
+    if(curl||stand){
       const [a,b,c]=joints;
       const ax=(a.x-b.x)*width,ay=(a.y-b.y)*height;
       const cx=(c.x-b.x)*width,cy=(c.y-b.y)*height;
       const upper=Math.hypot(ax,ay),lower=Math.hypot(cx,cy);
       if(Math.min(upper,lower)<height*.055)return null;
       const cosine=Math.max(-1,Math.min(1,(ax*cx+ay*cy)/(upper*lower)));
-      return {joints,confidence,angle:180-Math.acos(cosine)*180/Math.PI};
+      const angle=Math.acos(cosine)*180/Math.PI;
+      return {joints,confidence,angle:curl?180-angle:angle};
     }
     const [shoulder,hip,knee]=joints;
     const dx=(shoulder.x-hip.x)*width,dy=(hip.y-shoulder.y)*height;
@@ -252,7 +261,7 @@ el('save').onclick=()=>{
   }
   try{
     const identity=savedSession??{id:crypto.randomUUID(),date:new Date().toISOString()};
-    saveSession({...identity,exercise:curl?'curl':'sit-up',target,reps:count,weight});
+    saveSession({...identity,exercise:curl?'curl':stand?'sit-to-stand':'sit-up',target,reps:count,weight});
     savedSession=identity;dirty=false;
     setText(el('saved'),'Sesi tersimpan di browser ini.');
   }catch{setText(el('saved'),'Sesi gagal disimpan. Periksa izin penyimpanan browser.');}
