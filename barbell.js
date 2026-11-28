@@ -121,5 +121,37 @@ export const barbellExercises = {
     "up":"Luruskan satu kaki ke depan tanpa mengangkat paha.",
     "muscles":["Paha"],
     "weight":false
-  }
+  },
+    "seated-march": {
+      "name": "Jalan di Tempat sambil Duduk",
+      "joints": [
+        11,
+        23,
+        25
+      ],
+      "low": 7,
+      "high": 18,
+      "down": "Turunkan kaki sampai menapak.",
+      "up": "Angkat lutut pada sisi yang dipilih sambil tetap duduk.",
+      "muscles": [
+        "Fleksor pinggul"
+      ],
+      "weight": false
+    },
+    "seated-heel-raise": {
+      "name": "Angkat Tumit sambil Duduk",
+      "joints": [
+        27,
+        29,
+        31
+      ],
+      "low": 8,
+      "high": 17,
+      "down": "Duduk dengan tumit menapak.",
+      "up": "Angkat tumit pada sisi yang dipilih sambil menjaga bagian depan kaki menapak.",
+      "muscles": [
+        "Betis"
+      ],
+      "weight": false
+    }
 };
