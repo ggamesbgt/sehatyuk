@@ -1,4 +1,4 @@
-import {barbellExercises} from './barbell.js?v=20261128-2';
+import {barbellExercises} from './barbell.js?v=20261128-3';
 const prefix='sehatyuk.session.v1.';
 const exerciseNames=Object.freeze({...Object.fromEntries(Object.entries(barbellExercises).map(([id,entry])=>[id,entry.name])),'sit-up':'Sit-up',curl:'Barbell Curl','sit-to-stand':'Sit-to-Stand','push-up':'Push-up'});
 export function exerciseName(exercise){return exerciseNames[exercise];}
