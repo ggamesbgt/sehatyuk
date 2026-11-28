@@ -1,4 +1,4 @@
-import {barbellExercises} from './barbell.js';
+import {barbellExercises} from './barbell.js?v=20261128-2';
 const prefix='sehatyuk.session.v1.';
 const exerciseNames=Object.freeze({...Object.fromEntries(Object.entries(barbellExercises).map(([id,entry])=>[id,entry.name])),'sit-up':'Sit-up',curl:'Barbell Curl','sit-to-stand':'Sit-to-Stand','push-up':'Push-up'});
 export function exerciseName(exercise){return exerciseNames[exercise];}
@@ -15,7 +15,7 @@ export function readSessions(storage=localStorage){
       const entry=JSON.parse(storage.getItem(key));
       if(entry&&Object.hasOwn(exerciseNames,entry.exercise)&&Number.isFinite(Date.parse(entry.date))
         &&Number.isInteger(entry.reps)&&entry.reps>0&&[10,20,50,100].includes(entry.target)
-        &&(entry.weight===null||Number.isFinite(entry.weight)&&entry.weight>0))sessions.push(entry);
+        &&(entry.weight==null||Number.isFinite(entry.weight)&&entry.weight>0))sessions.push({...entry,weight:entry.weight??null});
     }catch(error){if(!(error instanceof SyntaxError))throw error;}
   }
   return sessions.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
