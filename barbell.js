@@ -111,5 +111,15 @@ export const barbellExercises = {
     "muscles": [
       "Trisep"
     ]
+  },
+  "knee-extension": {
+    "name":"Meluruskan Lutut",
+    "joints":[23,25,27],
+    "low":112,
+    "high":155,
+    "down":"Duduk dan turunkan kaki hingga lutut menekuk.",
+    "up":"Luruskan satu kaki ke depan tanpa mengangkat paha.",
+    "muscles":["Paha"],
+    "weight":false
   }
 };
