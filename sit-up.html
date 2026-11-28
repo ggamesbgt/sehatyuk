@@ -7,40 +7,48 @@
 <title>SehatYuk · Hitung Sit-up</title>
 <style>
 :root{color-scheme:light;--ink:#17271f;--muted:#53645a;--paper:#f3f5ec;--line:#d7dfd1;--lime:#d5f489}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,46px)}header{margin-bottom:22px}.brand{font-weight:800;color:#37654a}h1{margin:6px 0;font-size:clamp(36px,7vw,72px);line-height:.98;letter-spacing:-.075em}h2{margin:0;font-size:19px;letter-spacing:-.03em}p{margin:8px 0;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:20px;background:#fcfdf8;padding:16px}.view{position:relative;aspect-ratio:var(--aspect,4/3);overflow:hidden;border-radius:13px;background:#172721;color:#e6f4df}.view video,.view canvas,.placeholder{position:absolute;inset:0;width:100%;height:100%}.view video,.view canvas{object-fit:contain}.placeholder{display:grid;place-content:center;text-align:center;padding:15px;background:radial-gradient(ellipse at 50% 100%,#2c493b,transparent 69%)}.placeholder[hidden]{display:none}.placeholder p{color:#c7d8ce}.frame-mark{width:46px;height:34px;border:2px solid #d5f489;border-radius:8px;display:grid;place-content:center;margin:0 auto 12px}.frame-mark::before{content:"";width:12px;height:12px;border:2px solid #d5f489;border-radius:50%}.camera-actions,.targets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}input{width:100%;margin:5px 0;padding:8px;border:1px solid #b8c7b7;border-radius:9px;font:inherit}button,select{font:inherit;color:inherit;background:#edf2e8;border:1px solid #b8c7b7;border-radius:9px;padding:9px 12px}button{cursor:pointer;font-weight:650}button:disabled,select:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid #438255;outline-offset:2px}button[aria-pressed=true]{background:var(--lime);border-color:#769749}#start{background:#244833;color:#fff;border-color:#244833}.count{margin:12px 0;font-weight:800;font-size:clamp(50px,10vw,86px);letter-spacing:-.078em;line-height:.95;font-variant-numeric:tabular-nums}.count small{font-size:.39em;color:#52665a;letter-spacing:-.035em}progress{width:100%;height:12px;accent-color:#487e48;margin:0 0 10px}#status{min-height:2.85em;font-size:14px}#phase{min-height:2.75em;font-size:14px;font-weight:650;color:#245438}.guide{margin-top:16px}.guide h2{font-size:16px}.guide p,.privacy{font-size:14px}.privacy{margin-top:12px}@media(max-width:690px){.layout{grid-template-columns:1fr}.view{max-height:55svh}.panel{padding:12px}.session{grid-row:1}.count{font-size:54px}.camera-actions{align-items:center}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,46px)}header{margin-bottom:22px}.brand{font-weight:800;color:#37654a}h1{margin:6px 0;font-size:clamp(36px,7vw,72px);line-height:.98;letter-spacing:-.075em}h2{margin:0;font-size:19px;letter-spacing:-.03em}p{margin:8px 0;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:20px;background:#fcfdf8;padding:16px}.view{position:relative;aspect-ratio:var(--aspect,4/3);overflow:hidden;border-radius:13px;background:#172721;color:#e6f4df}.view video,.view canvas,.placeholder{position:absolute;inset:0;width:100%;height:100%}.view video,.view canvas{object-fit:contain}.placeholder{display:grid;place-content:center;text-align:center;padding:15px;background:radial-gradient(ellipse at 50% 100%,#2c493b,transparent 69%)}.placeholder[hidden]{display:none}.placeholder p{color:#c7d8ce}.frame-mark{width:46px;height:34px;border:2px solid #d5f489;border-radius:8px;display:grid;place-content:center;margin:0 auto 12px}.frame-mark::before{content:"";width:12px;height:12px;border:2px solid #d5f489;border-radius:50%}.camera-actions,.targets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}input{width:100%;margin:5px 0;padding:8px;border:1px solid #b8c7b7;border-radius:9px;font:inherit}button,select{font:inherit;color:inherit;background:#edf2e8;border:1px solid #b8c7b7;border-radius:9px;padding:9px 12px}button{cursor:pointer;font-weight:650}button:disabled,select:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid #438255;outline-offset:2px}button[aria-pressed=true]{background:var(--lime);border-color:#769749}#start{background:#244833;color:#fff;border-color:#244833}.count{margin:12px 0;font-weight:800;font-size:clamp(50px,10vw,86px);letter-spacing:-.078em;line-height:.95;font-variant-numeric:tabular-nums}.count small{font-size:.39em;color:#52665a;letter-spacing:-.035em}progress{width:100%;height:12px;accent-color:#487e48;margin:0 0 10px}#status{min-height:2.85em;font-size:14px}#phase{min-height:2.75em;font-size:14px;font-weight:650;color:#245438}.guide{margin-top:16px}.guide h2{font-size:16px}.guide p,.privacy{font-size:14px}.privacy{margin-top:12px}.layout{grid-template-areas:"capture counter" "capture settings";grid-template-rows:auto 1fr;align-items:start}.counter-panel{grid-area:counter}.capture-panel{grid-area:capture}.settings-panel{grid-area:settings}.counter-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.counter-panel .count{margin:0 0 8px;white-space:nowrap;font-size:clamp(34px,6vw,65px)}.counter-panel progress{display:block;margin:3px 0 0}.counter-panel #phase,.capture-panel #status{min-height:0;margin:8px 0 0}.counter-panel #phase:empty,.settings-panel #saved:empty{display:none}.capture-panel .camera-actions{margin:10px 0}.settings-panel h3{font-size:15px;margin:12px 0 0}.settings-panel .targets{margin:7px 0 14px}
+@media(max-width:690px){main{padding:12px}header{margin-bottom:12px}header h1{font-size:clamp(28px,8vw,42px)}header p{margin:5px 0}.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"counter" "capture" "settings";gap:10px}.panel{padding:10px 12px;border-radius:14px}.counter-panel h2,.capture-panel h2{font-size:16px}.counter-panel .count{font-size:42px}.capture-panel .camera-actions{gap:6px}.capture-panel button,.capture-panel select{font-size:14px;padding:8px;min-height:42px}.view{max-height:42svh}.settings-panel .camera-actions{margin-bottom:8px}}
 </style>
 </head>
 <body>
 <main>
 <header><a class="brand" href="./index.html">← SehatYuk</a><h1 id="exercise">Hitung sit-up</h1><p>Tetapkan target dan hitung repetisi lewat kamera.</p></header>
 <div class="layout">
-<section class="panel" aria-label="Kamera latihan">
-  <div class="view" id="view">
-    <video id="video" autoplay muted playsinline aria-label="Video latihan"></video>
-    <canvas id="pose" aria-hidden="true"></canvas>
-    <div class="placeholder" id="placeholder"><span class="frame-mark" aria-hidden="true"></span><h2>Kamera belum aktif</h2><p>Letakkan kamera di samping tubuh.</p></div>
+<section class="panel counter-panel" aria-labelledby="counter-heading">
+  <div class="counter-top"><h2 id="counter-heading">Hitungan repetisi</h2>
+  <div class="count"><span id="count" aria-live="polite">0</span><small> / <span id="target">10</span></small></div>
   </div>
+  <progress id="progress" max="10" value="0" aria-label="Progres target sit-up"></progress>
+  <p id="phase"></p>
+</section>
+<section class="panel capture-panel" aria-labelledby="capture-heading">
+  <h2 id="capture-heading">Kamera latihan</h2>
   <div class="camera-actions">
     <button id="start">Aktifkan kamera</button><button id="stop" disabled>Matikan kamera</button>
     <select id="facing" aria-label="Pilih kamera"><option value="user">Kamera depan</option><option value="environment">Kamera belakang</option></select>
   </div>
+<div class="view" id="view">
+    <video id="video" autoplay muted playsinline aria-label="Video latihan"></video>
+    <canvas id="pose" aria-hidden="true"></canvas>
+    <div class="placeholder" id="placeholder"><span class="frame-mark" aria-hidden="true"></span><h2>Kamera belum aktif</h2><p>Letakkan kamera di samping tubuh.</p></div>
+  </div>
   <p id="status" role="status">Pilih target, lalu aktifkan kamera.</p>
 </section>
-<section class="panel session" aria-label="Target dan repetisi">
-  <h2>Target repetisi</h2>
+<section class="panel settings-panel" aria-labelledby="settings-heading">
+  <h2 id="settings-heading">Pengaturan sesi</h2>
+<h3>Target repetisi</h3>
   <div class="targets" role="group" aria-label="Target repetisi">
     <button data-target="10" aria-pressed="true">10</button><button data-target="20" aria-pressed="false">20</button>
     <button data-target="50" aria-pressed="false">50</button><button data-target="100" aria-pressed="false">100</button>
   </div>
-  <div class="count"><span id="count" aria-live="polite">0</span><small> / <span id="target">10</span></small></div>
-  <progress id="progress" max="10" value="0" aria-label="Progres target sit-up"></progress>
-  <p id="phase"></p>
   <div id="side-field" hidden><label for="side">Sisi yang dipantau</label> <select id="side"><option value="auto">Otomatis</option><option value="left">Kiri</option><option value="right">Kanan</option></select><p class="privacy">Hadapkan sisi tubuh yang dipilih ke kamera. Untuk mengganti sisi setelah mulai menghitung, simpan sesi lalu reset.</p></div>
   <div id="weight-field" hidden><label for="weight">Berat barbel (kg, opsional)</label><input id="weight" type="number" min="0.1" step="0.1" inputmode="decimal"></div>
   <div class="camera-actions"><button id="save" disabled>Simpan sesi</button><button id="reset">Reset hitungan</button></div>
   <p id="saved" role="status"></p>
   <a href="./dashboard.html">Lihat dashboard latihan</a>
   <div class="guide"><h2>Posisi kamera</h2><p id="guide">Posisikan kamera menyamping agar bahu, pinggul, dan lutut terlihat. Mulai dari posisi berbaring, lalu angkat badan dan turunkan lagi untuk repetisi berikutnya.</p></div>
+
 </section>
 </div>
 <p class="privacy">Video diproses di perangkat dan tidak direkam. Internet diperlukan untuk memuat model pose.</p>
