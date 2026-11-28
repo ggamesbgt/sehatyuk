@@ -1,4 +1,6 @@
 const prefix='sehatyuk.session.v1.';
+const exerciseNames=Object.freeze({'sit-up':'Sit-up',curl:'Barbell Curl','sit-to-stand':'Sit-to-Stand'});
+export function exerciseName(exercise){return exerciseNames[exercise];}
 export function saveSession(session,storage=localStorage){
   storage.setItem(prefix+session.id,JSON.stringify(session));
 }
@@ -9,7 +11,7 @@ export function readSessions(storage=localStorage){
     if(!key?.startsWith(prefix))continue;
     try{
       const entry=JSON.parse(storage.getItem(key));
-      if(entry&&['sit-up','curl'].includes(entry.exercise)&&Number.isFinite(Date.parse(entry.date))
+      if(entry&&Object.hasOwn(exerciseNames,entry.exercise)&&Number.isFinite(Date.parse(entry.date))
         &&Number.isInteger(entry.reps)&&entry.reps>0&&[10,20,50,100].includes(entry.target)
         &&(entry.weight===null||Number.isFinite(entry.weight)&&entry.weight>0))sessions.push(entry);
     }catch(error){if(!(error instanceof SyntaxError))throw error;}
@@ -28,7 +30,7 @@ export function toCsv(sessions){
   const rows=[['Tanggal lokal','Latihan','Target','Repetisi','Berat barbel (kg)','Target tercapai']];
   for(const s of sessions){
     const date=new Date(s.date);
-    rows.push([dayKey(date)+' '+date.toLocaleTimeString('id-ID'),s.exercise==='curl'?'Barbell Curl':'Sit-up',s.target,s.reps,s.weight??'',s.reps>=s.target?'Ya':'Belum']);
+    rows.push([dayKey(date)+' '+date.toLocaleTimeString('id-ID'),exerciseName(s.exercise),s.target,s.reps,s.weight??'',s.reps>=s.target?'Ya':'Belum']);
   }
   return '\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
 }
