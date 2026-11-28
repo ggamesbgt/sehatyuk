@@ -9,7 +9,7 @@
 <main>
 <a href="./index.html">← SehatYuk</a>
 <header><h1>Dashboard latihan</h1><p>Catatan tersimpan di browser ini.</p></header>
-<div class="toolbar"><label for="filter">Latihan</label><select id="filter"><option value="">Semua latihan</option><option value="sit-up">Sit-up</option><option value="curl">Barbell Curl</option></select><button id="export" disabled>Ekspor CSV</button></div>
+<div class="toolbar"><label for="filter">Latihan</label><select id="filter"><option value="">Semua latihan</option><option value="sit-up">Sit-up</option><option value="curl">Barbell Curl</option><option value="sit-to-stand">Sit-to-Stand</option></select><button id="export" disabled>Ekspor CSV</button></div>
 <p id="message" class="error" role="status"></p>
 <div class="cards">
 <div class="card"><span>Sesi latihan</span><strong id="sessions">0</strong></div>
@@ -20,7 +20,7 @@
 <section><h2>Riwayat sesi</h2><p id="empty">Belum ada sesi tersimpan.</p><div class="table" id="history" hidden><table><thead><tr><th scope="col">Waktu</th><th scope="col">Latihan</th><th scope="col">Repetisi / target</th><th scope="col">Berat</th><th scope="col">Capaian</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </main>
 <script type="module">
-import {readSessions,dayKey,summarize,toCsv} from './sessions.js';
+import {readSessions,dayKey,summarize,toCsv,exerciseName} from './sessions.js';
 const el=id=>document.getElementById(id);
 const format=new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'});
 const dateLabel=new Intl.DateTimeFormat('id-ID',{weekday:'short',day:'numeric',month:'short'});
@@ -63,7 +63,7 @@ function render(){
   el('empty').hidden=Boolean(visible.length);el('history').hidden=!visible.length;
   el('rows').replaceChildren(...visible.map(s=>{
     const row=document.createElement('tr');
-    const values=[format.format(new Date(s.date)),s.exercise==='curl'?'Barbell Curl':'Sit-up',s.reps+' / '+s.target,s.weight===null?'—':s.weight+' kg',s.reps>=s.target?'Tercapai':'Belum tercapai'];
+    const values=[format.format(new Date(s.date)),exerciseName(s.exercise),s.reps+' / '+s.target,s.weight===null?'—':s.weight+' kg',s.reps>=s.target?'Tercapai':'Belum tercapai'];
     row.append(...values.map(value=>element('td',value)));return row;
   }));
 }
