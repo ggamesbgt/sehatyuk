@@ -19,7 +19,7 @@
 <div class="card"><span>Target tercapai</span><strong id="achieved">0 / 0</strong></div>
 </div>
 <section><h2>Peta otot harian</h2>
-<div class="map-controls"><label for="map-date">Tanggal</label><input id="map-date" type="date"></div>
+<div class="map-controls"><label for="map-date">Tanggal</label><input id="map-date" type="date"> <button id="map-today" type="button">Hari ini</button></div>
 <div class="map-key"><span><i class="swatch upper" aria-hidden="true"></i>Dada, bahu dan lengan</span><span><i class="swatch core" aria-hidden="true"></i>Perut, punggung dan pinggul</span><span><i class="swatch legs" aria-hidden="true"></i>Kaki</span></div>
 <div class="map-layout"><div class="body-views"><figure><svg viewBox="0 0 120 214" role="img" aria-label="Tampak depan" xmlns="http://www.w3.org/2000/svg"><path d="M52 35L52 29H68V35L81 41Q89 43 94 52L106 93 109 106Q107 113 101 111L93 103 83 74 77 67 76 92 82 110 80 146 77 158 80 174 75 193 83 202Q85 207 79 209H65L64 196 65 175 62 151 60 133 58 151 55 175 56 196 55 209H41Q35 207 37 202L45 193 40 174 43 158 40 146 38 110 44 92 43 67 37 74 27 103 19 111Q13 113 11 106L14 93 26 52Q31 43 39 41Z" class="silhouette"/><ellipse cx="60" cy="19" rx="13" ry="16" class="silhouette"/><path class="muscle upper" data-muscle="Bahu" d="M38 45Q31 45 29 57L40 60 45 48ZM82 45Q89 45 91 57L80 60 75 48Z"/><path class="muscle upper" data-muscle="Dada" d="M43 49L58 51 58 68 46 66 42 58ZM77 49L62 51 62 68 74 66 78 58Z"/><path class="muscle upper" data-muscle="Bisep" d="M29 60L39 63 34 83 24 80ZM91 60L81 63 86 83 96 80Z"/><path class="muscle core" data-muscle="Perut" d="M52 71H68L69 97 60 106 51 97Z"/><path class="muscle core" data-muscle="Fleksor pinggul" d="M45 99L57 109 53 117 42 111ZM75 99L63 109 67 117 78 111Z"/><path class="muscle core" data-muscle="Pinggul" d="M42 91L49 93 45 107 39 113ZM78 91L71 93 75 107 81 113Z"/><path class="muscle legs" data-muscle="Paha" d="M42 117L55 120 54 149 46 155 40 146ZM78 117L65 120 66 149 74 155 80 146Z"/></svg><figcaption>Depan</figcaption></figure><figure><svg viewBox="0 0 120 214" role="img" aria-label="Tampak belakang" xmlns="http://www.w3.org/2000/svg"><path d="M52 35L52 29H68V35L81 41Q89 43 94 52L106 93 109 106Q107 113 101 111L93 103 83 74 77 67 76 92 82 110 80 146 77 158 80 174 75 193 83 202Q85 207 79 209H65L64 196 65 175 62 151 60 133 58 151 55 175 56 196 55 209H41Q35 207 37 202L45 193 40 174 43 158 40 146 38 110 44 92 43 67 37 74 27 103 19 111Q13 113 11 106L14 93 26 52Q31 43 39 41Z" class="silhouette"/><ellipse cx="60" cy="19" rx="13" ry="16" class="silhouette"/><path class="muscle upper" data-muscle="Trisep" d="M29 59L39 62 34 83 24 80ZM91 59L81 62 86 83 96 80Z"/><path class="muscle upper" data-muscle="Bahu belakang" d="M38 45Q31 45 29 57L40 60 45 48ZM82 45Q89 45 91 57L80 60 75 48Z"/><path class="muscle core" data-muscle="Punggung atas" d="M47 49L60 45 73 49 78 59 70 75H50L42 59Z"/><path class="muscle core" data-muscle="Punggung" d="M54 78H66L69 95 60 100 51 95Z"/><path class="muscle core" data-muscle="Bokong" d="M45 98L58 103 58 116 48 119 40 111ZM75 98L62 103 62 116 72 119 80 111Z"/><path class="muscle legs" data-muscle="Paha belakang" d="M43 120L55 121 54 147 47 154 40 146ZM77 120L65 121 66 147 73 154 80 146Z"/><path class="muscle legs" data-muscle="Betis" d="M42 159L54 159 53 174 47 187 43 181ZM78 159L66 159 67 174 73 187 77 181Z"/></svg><figcaption>Belakang</figcaption></figure></div><div id="map-counts" class="body-counts"></div></div>
 <p class="muted">Warna menandai kelompok otot yang terlibat berdasarkan catatan latihan. Abu-abu berarti belum ada catatan untuk kelompok itu pada tanggal terpilih.</p>
@@ -28,21 +28,19 @@
 <section><h2>Riwayat sesi</h2><p id="empty">Belum ada sesi tersimpan.</p><div class="table" id="history" hidden><table><thead><tr><th scope="col">Waktu</th><th scope="col">Latihan</th><th scope="col">Repetisi / target</th><th scope="col">Berat</th><th scope="col">Sisi pantau</th><th scope="col">Capaian</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </main>
 <script type="module">
-import {readSessions,dayKey,summarize,toCsv,exerciseName,sideName} from './sessions.js';
 const el=id=>document.getElementById(id);
 const format=new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'});
 const mapDate=el('map-date');
-mapDate.value=dayKey(new Date());
+function today(){
+  const date=new Date();
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+let followsToday=true;
+mapDate.value=today();
+el('map-today').onclick=()=>{followsToday=true;mapDate.value=today();renderMap();};
+let sessions, muscleGroups, visible=[], daily=new Map();
 const muscleShapes=[...document.querySelectorAll('[data-muscle]')];
-import {barbellExercises} from './barbell.js';
-const muscleGroups={
-  ...Object.fromEntries(Object.entries(barbellExercises).map(([id,entry])=>[id,entry.muscles])),
-  'sit-up':['Perut','Fleksor pinggul'],
-  curl:['Bisep'],
-  'sit-to-stand':['Paha','Pinggul'],
-  'push-up':['Dada','Bahu','Trisep']
-};
-let visible=[], daily=new Map();
+
 function element(tag,text,className){
   const node=document.createElement(tag);
   if(text!==undefined)node.textContent=text;
@@ -52,7 +50,7 @@ function element(tag,text,className){
 function groupDays(sessions){
   const days=new Map();
   for(const session of sessions){
-    const date=new Date(session.date),key=dayKey(date);
+    const date=new Date(session.date),key=sessions.dayKey(date);
     if(!days.has(key))days.set(key,{date,reps:0,sessions:0,exercises:new Map(),muscles:new Map()});
     const day=days.get(key);
     day.reps+=session.reps;
@@ -76,20 +74,22 @@ function renderDays(days){
   const items=Array.from(days.values(),(day,index)=>{
     const item=element('details'),body=element('div',undefined,'daily-body');
     item.open=index===0;
-    body.append(breakdown('Per latihan',day.exercises,exerciseName),breakdown('Per kelompok otot',day.muscles,name=>name));
+    body.append(breakdown('Per latihan',day.exercises,sessions.exerciseName),breakdown('Per kelompok otot',day.muscles,name=>name));
     item.append(element('summary',dateFormat.format(day.date)+' · '+day.reps+' repetisi · '+day.sessions+' sesi'),body);
     return item;
   });
   el('daily-list').replaceChildren(...(items.length?items:[element('p','Belum ada sesi untuk ditampilkan.')]));
 }
 function render(){
+  if(followsToday)mapDate.value=today();
+  if(!sessions)return;
   try{
-    visible=readSessions().filter(s=>!el('filter').value||s.exercise===el('filter').value);
+    visible=sessions.readSessions().filter(s=>!el('filter').value||s.exercise===el('filter').value);
     el('message').textContent='';
   }catch{
     visible=[];el('message').textContent='Penyimpanan browser tidak bisa dibaca.';
   }
-  const total=summarize(visible);
+  const total=sessions.summarize(visible);
   el('sessions').textContent=total.sessions;
   el('reps').textContent=total.reps;
   el('achieved').textContent=total.achieved+' / '+total.sessions;
@@ -100,7 +100,7 @@ function render(){
   el('empty').hidden=Boolean(visible.length);el('history').hidden=!visible.length;
   el('rows').replaceChildren(...visible.map(s=>{
     const row=document.createElement('tr');
-    const values=[format.format(new Date(s.date)),exerciseName(s.exercise),s.reps+' / '+s.target,s.weight===null?'—':s.weight+' kg',sideName(s.side)||'—',s.reps>=s.target?'Tercapai':'Belum tercapai'];
+    const values=[format.format(new Date(s.date)),sessions.exerciseName(s.exercise),s.reps+' / '+s.target,s.weight===null?'—':s.weight+' kg',sessions.sideName(s.side)||'—',s.reps>=s.target?'Tercapai':'Belum tercapai'];
     row.append(...values.map(value=>element('td',value)));return row;
   }));
 }
@@ -110,15 +110,27 @@ function renderMap(){
   const content=day?breakdown(day.reps+' repetisi total',day.muscles,name=>name):element('p','Belum ada sesi untuk tanggal dan filter ini.');
   el('map-counts').replaceChildren(content);
 }
-mapDate.onchange=renderMap;
+mapDate.onchange=()=>{followsToday=!mapDate.value; if(followsToday)mapDate.value=today();renderMap();};
 el('filter').onchange=render;
 el('export').onclick=()=>{
-  const url=URL.createObjectURL(new Blob([toCsv(visible)],{type:'text/csv;charset=utf-8'}));
-  const link=document.createElement('a');link.href=url;link.download='sehatyuk-'+dayKey(new Date())+'.csv';
+  const url=URL.createObjectURL(new Blob([sessions.toCsv(visible)],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='sehatyuk-'+today()+'.csv';
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 window.addEventListener('pageshow',render);
 window.addEventListener('storage',render);
-render();
+renderMap();
+try{
+  const [api,{barbellExercises}]=await Promise.all([import('./sessions.js?v=20261128-2'),import('./barbell.js?v=20261128-2')]);
+  muscleGroups={
+    ...Object.fromEntries(Object.entries(barbellExercises).map(([id,entry])=>[id,entry.muscles])),
+    'sit-up':['Perut','Fleksor pinggul'],curl:['Bisep'],
+    'sit-to-stand':['Paha','Pinggul'],'push-up':['Dada','Bahu','Trisep']
+  };
+  sessions=api;
+  render();
+}catch{
+  el('message').textContent='Dashboard gagal dimuat. Muat ulang halaman untuk mencoba lagi.';
+}
 </script>
 </html>
