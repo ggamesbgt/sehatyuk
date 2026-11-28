@@ -39,8 +39,11 @@
   <h2 id="settings-heading">Pengaturan sesi</h2>
 <h3>Target repetisi</h3>
   <div class="targets" role="group" aria-label="Target repetisi">
-    <button data-target="10" aria-pressed="true">10</button><button data-target="20" aria-pressed="false">20</button>
-    <button data-target="50" aria-pressed="false">50</button><button data-target="100" aria-pressed="false">100</button>
+    <button data-target="5" aria-pressed="false">5</button>
+    <button data-target="8" aria-pressed="false">8</button>
+    <button data-target="10" aria-pressed="true">10</button>
+    <button data-target="15" aria-pressed="false">15</button>
+    <button data-target="20" aria-pressed="false">20</button>
   </div>
   <div id="side-field" hidden><label for="side">Sisi yang dipantau</label> <select id="side"><option value="auto">Otomatis</option><option value="left">Kiri</option><option value="right">Kanan</option></select><p class="privacy">Hadapkan sisi tubuh yang dipilih ke kamera. Untuk mengganti sisi setelah mulai menghitung, simpan sesi lalu reset.</p></div>
   <div id="weight-field" hidden><label for="weight">Berat barbel (kg, opsional)</label><input id="weight" type="number" min="0.1" step="0.1" inputmode="decimal"></div>
@@ -54,7 +57,7 @@
 <p class="privacy">Video diproses di perangkat dan tidak direkam. Internet diperlukan untuk memuat model pose.</p>
 </main>
 <script type="module">
-import {saveSession} from "./sessions.js?v=20261128-4";
+import {saveSession} from "./sessions.js?v=20261128-5";
 import {barbellExercises} from './barbell.js?v=20261128-4';
 const VISION='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
