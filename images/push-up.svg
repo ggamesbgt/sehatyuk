@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="284" height="142" viewBox="0 0 284 142">
+<title>Push-up, posisi awal dan posisi bawah</title>
+<rect width="284" height="142" rx="12" fill="#eef3e7"/>
+<path d="M142 16v111 M10 107h122 M152 107h122" fill="none" stroke="#859b85"/>
+<g transform="translate(8 0)">
+<path d="M41 51 L75 74 L108 97 l5 7" fill="none" stroke="#294138" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M41 51 L75 74 L108 97" fill="none" stroke="#c8d9bb" stroke-width="10" stroke-linecap="round"/>
+<circle cx="28" cy="47" r="9" fill="#ead7ad" stroke="#294138" stroke-width="2"/>
+<polyline points="41,51 41,77 41,103" fill="none" stroke="#e33344" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="41" cy="51" r="4" fill="#e33344" stroke="#fff8ee"/><circle cx="41" cy="77" r="4" fill="#e33344" stroke="#fff8ee"/><circle cx="41" cy="103" r="4" fill="#e33344" stroke="#fff8ee"/>
+<text x="63" y="128" text-anchor="middle" fill="#365445" font-family="system-ui,sans-serif" font-size="11">Posisi awal</text>
+</g>
+<g transform="translate(150 0)">
+<path d="M42 82 L77 90 L108 98 l5 7" fill="none" stroke="#294138" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 82 L77 90 L108 98" fill="none" stroke="#c8d9bb" stroke-width="10" stroke-linecap="round"/>
+<circle cx="29" cy="78" r="9" fill="#ead7ad" stroke="#294138" stroke-width="2"/>
+<polyline points="42,82 65,80 44,103" fill="none" stroke="#e33344" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="42" cy="82" r="4" fill="#e33344" stroke="#fff8ee"/><circle cx="65" cy="80" r="4" fill="#e33344" stroke="#fff8ee"/><circle cx="44" cy="103" r="4" fill="#e33344" stroke="#fff8ee"/>
+<text x="63" y="128" text-anchor="middle" fill="#365445" font-family="system-ui,sans-serif" font-size="11">Posisi bawah</text>
+</g>
+</svg>
